@@ -14,7 +14,7 @@
     "vite-plugin-pwa": "2.0.0"
   },
   "dependencies": {
-    "@mediabunny/aac-encoder": "1.65.2",
+    "@mediabunny/aac-encoder": "1.66.0",
     "markdown-it-latex-plus": "0.8.0",
     "mediabunny": "1.65.2"
   }
