@@ -16,6 +16,6 @@
   "dependencies": {
     "@mediabunny/aac-encoder": "1.65.2",
     "markdown-it-latex-plus": "0.8.0",
-    "mediabunny": "1.65.2"
+    "mediabunny": "1.66.0"
   }
 }
