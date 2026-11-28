@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+    schedule:
+      interval: cron
+      cronjob: "17 9 1,15 * *"
+    cooldown:
+      default-days: 14
+    groups:
+      github-actions-patch:
+        update-types:
+          - patch
+  - package-ecosystem: npm
+    directories:
+      - "/"
+    schedule:
+      interval: cron
+      cronjob: "17 9 1,15 * *"
+    cooldown:
+      default-days: 14
+    groups:
+      npm-patch:
+        update-types:
+          - patch
