@@ -78,7 +78,7 @@ Setup takes a few minutes: [Sync and backup](sync.md). Read its warnings first, 
 
 ## Privacy
 
-Sune runs in your browser. Threads, sunes, settings and keys are stored there, not on our servers. Replies are relayed through a small open-source proxy so they keep streaming when your screen locks. It does not log prompts or store keys. The details, including what the proxy can see, are in [Security & Privacy](SECURITY.md).
+Sune runs in your browser. Threads, sunes, settings and keys are stored there, not on Sune's servers. Replies are relayed through a small open-source proxy so they keep streaming when your screen locks. It does not log prompts or store keys. The details, including what the proxy can see, are in [Security & Privacy](SECURITY.md).
 
 ## Development
 
