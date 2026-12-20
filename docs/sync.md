@@ -51,15 +51,16 @@ Add the same token and type the same address. The list loads from GitHub and eac
 
 ### What it looks like on GitHub
 
-Each thread is one JSON file. Its name holds the time of the last change, an id and the title, so the thread list needs no other index:
+Each thread is one JSON file. Its name holds the time of the last change, the title and an id, so the thread list needs no other index:
 
 ```
-!1xJ0Aq.a8Kp2Zx1.Trip packing list.json
-1vw3Tm.Qm3xT0bR.Weekend recipe ideas.json
+!1xJ0Aq.Trip packing list.a8Kp2Zx1.json
+1vw3Tm.Weekend recipe ideas.Qm3xT0bR.json
 ```
 
 - A leading `!` marks a pinned thread. The time is in seconds, written in base62, so GitHub lists a folder with pinned threads first and then oldest to newest.
 - The title is kept as written, except for the characters Windows does not allow in a filename.
+- The id comes last, so a list that cuts a long name short still shows the title.
 - A thread's file is renamed whenever the thread changes. Each upload is a single commit, so git records the rename and `git log --follow` shows a thread's whole history.
 
 Attachments are stored inside the thread, so chats with many images or videos make large files and slower syncs.

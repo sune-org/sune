@@ -1,6 +1,7 @@
 import { partsToText } from './utils.js';
 
-// A thread's file is [!]<time>.<id>.<title>.json: ! when pinned, then the last change in unix seconds as base62.
+// A thread's file is [!]<time>.<title>.<id>.json: ! when pinned, then the last change in unix seconds as base62.
+// The id comes last, so a listing that cuts a name short cuts the id and not the title.
 // Digits sort before capitals and capitals before lowercase, as bytes do, so GitHub lists threads oldest to newest
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
   b62 = n => { let s = ''; do s = B62[n % 62] + s; while (n = Math.floor(n / 62)); return s.padStart(6, '0'); },
@@ -24,9 +25,10 @@ export const titleFrom = t => {
 };
 
 export const serializeThreadName = t =>
-  `${t.pinned ? '!' : ''}${b62(Math.floor((t.updatedAt || Date.now()) / 1000))}.${t.id}.${titleFrom(t.title)}.json`;
+  `${t.pinned ? '!' : ''}${b62(Math.floor((t.updatedAt || Date.now()) / 1000))}.${titleFrom(t.title)}.${t.id}.json`;
 
 export const deserializeThreadName = n => {
-  const m = /^(!?)([0-9A-Za-z]{6,})\.([0-9A-Za-z]+)\.(.+)\.json$/s.exec(n);
-  return m && { pinned: !!m[1], updatedAt: unb62(m[2]) * 1000, id: m[3], title: m[4], status: 'synced', type: 'thread' };
+  // An id has no dots, so it is the last part and the title can have any
+  const m = /^(!?)([0-9A-Za-z]{6,})\.(.+)\.([0-9A-Za-z]+)\.json$/s.exec(n);
+  return m && { pinned: !!m[1], updatedAt: unb62(m[2]) * 1000, id: m[4], title: m[3], status: 'synced', type: 'thread' };
 };
