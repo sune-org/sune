@@ -43,7 +43,7 @@ A reply runs on the server, not in your browser tab. You can lock your phone, sw
 
 - **Everything is in your browser.** Clearing site data deletes your chats, sunes and keys. Set up [sync](sync.md), or export now and then.
 - **With GitHub sync, upload before you switch folders.** Threads marked `+` or `*` are not on GitHub yet and are dropped when the list reloads. The [sync guide](sync.md#read-this-before-you-rely-on-it) explains why.
-- **Moving to a new device:** export your account settings from **User → Settings → Export** and import them there. The file holds your keys, so keep it private.
+- **Moving to a new device:** export your account settings from **User → Settings → Export** and import them there. The file holds your keys and both sync repo addresses, so keep it private.
 - **Only install sunes you trust.** Their code can read your chats and keys. See [Sunes](sunes.md#only-install-sunes-you-trust).
 
 ## What a message means

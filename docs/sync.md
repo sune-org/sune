@@ -102,6 +102,8 @@ API keys, the GitHub token, your master prompt, default provider, title model, n
 
 To move them, use **Export** and **Import** at the bottom of **User → Settings**. The exported file contains your keys in plain text, so treat it like a password.
 
+The file also holds both repo fields, so importing it fills them in. For threads it keeps the repo and branch without the folder you were in: `gh://your-username/.chats/Work/Clients` is saved as `gh://your-username/.chats`.
+
 ## Backups without GitHub
 
 | What | How | File |
