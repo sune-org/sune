@@ -250,19 +250,23 @@ const syncThreads=async push=>{
     if(push){
       let sent;
       await ghCommit(info,async items=>{
-        const remote={},set={},del=[],log=[];sent={};
+        const remote={},step=verb=>({verb,set:{},del:[],log:[]}),mv=step('Rename'),up=step('Sync');sent={};
         items.forEach(i=>{const d=deserializeThreadName(i.name);if(d)(remote[d.id]??=[]).push(i)});
         for(const t of THREAD.list){
           const old=remote[t.id]||[];
-          if(t.status==='deleted'){sent[t.id]=0;del.push(...old.map(i=>i.name));if(old.length)log.push(`${t.id} (deleted) ${t.title||'Untitled'}`);continue}
+          if(t.status==='deleted'){sent[t.id]=0;up.del.push(...old.map(i=>i.name));if(old.length)up.log.push(`${t.id} (deleted) ${t.title||'Untitled'}`);continue}
           if(t.type!=='thread'||t.status!=='modified'&&t.status!=='new')continue;
-          // A thread whose messages aren't on this device was only renamed or pinned, so its file is reused as it is
-          const name=sent[t.id]=serializeThreadName(t),msgs=await localforage.getItem('rem_t_'+t.id),keep=old.find(i=>i.name===name)||old.at(-1);
-          set[name]=Array.isArray(msgs)||!keep?JSON.stringify(msgs||[],null,2):{sha:keep.sha};
-          del.push(...old.filter(i=>i.name!==name).map(i=>i.name));
-          log.push(`${t.id} ${t.title||'Untitled'}`);
+          const name=sent[t.id]=serializeThreadName(t),msgs=await localforage.getItem('rem_t_'+t.id),keep=old.find(i=>i.name===name)||old.at(-1),extra=old.filter(i=>i!==keep),line=`${t.id} ${t.title||'Untitled'}`;
+          // The rename gets its own commit with the file unchanged. git pairs an old and new name only if the contents
+          // are at least half alike, so a thread that doubled in size would otherwise lose its history
+          if(keep&&keep.name!==name){mv.set[name]={sha:keep.sha};mv.del.push(keep.name);mv.log.push(line)}
+          // A thread whose messages aren't on this device was only renamed or pinned, so there is nothing more to send
+          const send=Array.isArray(msgs)||!keep;
+          if(send)up.set[name]=JSON.stringify(msgs||[],null,2);
+          up.del.push(...extra.map(i=>i.name));
+          if(send||extra.length)up.log.push(line);
         }
-        return {message:log.length===1?`Sync thread ${log[0]}`:`Sync ${log.length} threads\n\n${log.join('\n')}`,set,del};
+        return [mv,up].map(({verb,set,del,log})=>({message:log.length===1?`${verb} thread ${log[0]}`:`${verb} ${log.length} threads\n\n${log.join('\n')}`,set,del}));
       });
       // Only what was sent is settled: a thread that changed during the upload keeps its mark
       for(const t of THREAD.list){

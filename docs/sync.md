@@ -61,7 +61,7 @@ Each thread is one JSON file. Its name holds the time of the last change, the ti
 - A leading `!` marks a pinned thread. The time is in seconds, written in base62, so GitHub lists a folder with pinned threads first and then oldest to newest.
 - The title is kept as written, except for the characters Windows does not allow in a filename.
 - The id comes last, so a list that cuts a long name short still shows the title.
-- A thread's file is renamed whenever the thread changes. Each upload is a single commit, so git records the rename and `git log --follow` shows a thread's whole history.
+- A thread's file is renamed whenever the thread changes. An upload commits the renames first and the new contents second, so `git log --follow` shows a thread's whole history.
 
 Attachments are stored inside the thread, so chats with many images or videos make large files and slower syncs.
 

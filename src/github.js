@@ -48,30 +48,36 @@ export const ghGetFileContent = async (info, fileName) => {
   return null;
 };
 
-// A whole upload as one commit. git then sees a thread's old and new filename together and records a rename, so
-// its history carries over. plan gets the folder as it is in the commit being built on, and returns
-// { message, set: { name: text | { sha } }, del: [name] }. It runs again if someone else pushed in the meantime
+// A whole upload as one push, one commit per step. plan gets the folder as it is in the commit being built on, and
+// returns steps of { message, set: { name: text | { sha } }, del: [name] }. A step that changes nothing is skipped.
+// plan runs again if someone else pushed in the meantime
 export const ghCommit = async (info, plan) => {
   const R = `${info.owner}/${info.repo}/git`, dir = info.path ? info.path + '/' : '', blobs = {},
     api = async (...a) => await ghApi(...a) ?? (() => { throw new Error('GH API 404'); })();
   for (let i = 0; i < 3; i++) {
     const head = (await ghApi(`${R}/ref/heads/${info.branch}`).catch(e => { if (e.status !== 409) throw e; }))?.object.sha,
-      { message, set, del } = await plan(head && await ghApi(`${info.apiPath}?ref=${head}`) || []);
+      steps = await plan(head && await ghApi(`${info.apiPath}?ref=${head}`) || []);
     if (!head) {
       // The Git Data API refuses an empty repo, so its first commit goes through the Contents API
-      const [n, v] = Object.entries(set)[0] || [];
-      if (!n) return;
+      const { message, set } = steps.find(s => Object.keys(s.set).length) || {};
+      if (!set) return;
+      const [n, v] = Object.entries(set)[0];
       if (!await ghApi(`${info.apiPath}/${encodeURIComponent(n)}`, 'PUT', { message, content: utob(v), branch: info.branch })) throw new Error('Branch not found');
       continue;
     }
-    const tree = del.map(n => ({ path: dir + n, mode: '100644', type: 'blob', sha: null }));
-    for (const [n, v] of Object.entries(set))
-      tree.push({ path: dir + n, mode: '100644', type: 'blob', sha: v.sha || (blobs[n] ??= (await api(`${R}/blobs`, 'POST', { content: v, encoding: 'utf-8' })).sha) });
-    if (!tree.length) return;
-    const base = (await api(`${R}/commits/${head}`)).tree.sha, t = await api(`${R}/trees`, 'POST', { base_tree: base, tree });
-    if (t.sha === base) return;
-    const c = await api(`${R}/commits`, 'POST', { message, tree: t.sha, parents: [head] });
-    try { return await api(`${R}/refs/heads/${info.branch}`, 'PATCH', { sha: c.sha }); }
+    let tip = head, base = (await api(`${R}/commits/${head}`)).tree.sha;
+    for (const { message, set, del } of steps) {
+      const tree = del.map(n => ({ path: dir + n, mode: '100644', type: 'blob', sha: null }));
+      for (const [n, v] of Object.entries(set))
+        tree.push({ path: dir + n, mode: '100644', type: 'blob', sha: v.sha || (blobs[n] ??= (await api(`${R}/blobs`, 'POST', { content: v, encoding: 'utf-8' })).sha) });
+      if (!tree.length) continue;
+      const t = await api(`${R}/trees`, 'POST', { base_tree: base, tree });
+      if (t.sha === base) continue;
+      tip = (await api(`${R}/commits`, 'POST', { message, tree: t.sha, parents: [tip] })).sha;
+      base = t.sha;
+    }
+    if (tip === head) return;
+    try { return await api(`${R}/refs/heads/${info.branch}`, 'PATCH', { sha: tip }); }
     catch (e) { if (e.status !== 422) throw e; }
   }
   throw new Error('GitHub kept changing, try again');
